@@ -1,0 +1,35 @@
+.loginbutton {
+  &:hover {
+    animation: ripple 2s linear infinite;
+    border-radius: 10px;
+  }
+}
+
+@keyframes ripple {
+  0% {
+    box-shadow: 0 0 0 0 rgba(236, 238, 236, 0.1),
+      0 0 0 10px rgba(236, 238, 236, 0.1), 0 0 0 20px rgba(236, 238, 236, 0.1),
+      0 0 0 30px rgba(236, 238, 236, 0.1);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(236, 238, 236, 0.1),
+      0 0 0 20px rgba(236, 238, 236, 0.1), 0 0 0 30px rgba(236, 238, 236, 0.1),
+      0 0 0 40px rgba(236, 238, 236, 0.1);
+  }
+}
+
+.loginContainer::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  border-radius: 5px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.1) 2%
+  );
+}

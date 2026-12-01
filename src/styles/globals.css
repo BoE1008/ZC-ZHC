@@ -1,0 +1,853 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+  --primary: #198348;
+  --sidebar: #198348;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+html {
+  min-height: 100%;
+  cursor: url("../assets/images/cursor.ico"), auto;
+}
+
+body {
+  min-height: 100vh;
+  color: "#000";
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+}
+
+#__next {
+  min-height: 100vh;
+}
+
+.ant-menu-submenu-selected .ant-menu-submenu-title > .ant-menu-title-content {
+  color: rgb(31, 196, 168) !important;
+}
+
+.ant-menu-submenu-selected
+  .ant-menu-submenu-title
+  > .ant-menu-inline-collapsed-noicon {
+  color: rgb(31, 196, 168) !important;
+}
+
+.ant-layout.ant-layout-has-sider > .ant-layout {
+  width: auto !important;
+}
+
+.ant-menu-submenu-arrow {
+  color: white !important;
+}
+
+.ant-upload-wrapper
+  .ant-upload-list
+  .ant-upload-list-item
+  .ant-upload-list-item-name {
+  cursor: alias;
+  pointer-events: none;
+}
+
+:global(.ant-table-thead > tr > th) {
+  text-align: center !important;
+}
+
+.ant-table-thead {
+  position: sticky !important;
+  top: -10px !important;
+  z-index: 100 !important;
+  background: #fff !important;
+}
+
+.ant-modal-content .ant-table-thead {
+  position: relative !important;
+  top: 0px !important;
+}
+
+/* reicon 图标默认无主题色，hover 按钮时显示主题色 */
+button:hover svg.reicon {
+  color: #198348;
+}
+
+/* 项目管理-业务审核页：固定列（项目名称 / 操作）与滚动列区分
+   —— 淡绿底 + 1.1px 细分界线；表头与数据行统一，hover 时底色略加深 */
+.project-yw .ant-table-cell-fix-left,
+.project-yw .ant-table-cell-fix-right {
+  background: #f6faf7 !important;
+}
+
+.project-yw .ant-table-tbody > tr:hover > .ant-table-cell-fix-left,
+.project-yw .ant-table-tbody > tr:hover > .ant-table-cell-fix-right {
+  background: #ecf4ef !important;
+}
+
+/* ===== 顶栏待办徽标：仅在「未读数增加」时触发一次 =====
+   「胀 — 停 — 落」900ms + 铃铛左右摇 760ms + 三圈涟漪 860ms + 角标提亮 1.45。
+   缩放原点取 50% 30%（偏上），让角标放大时向下长，不撞出顶栏。 */
+@keyframes zc-bell-bump {
+  0% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.46);
+  }
+  32% {
+    transform: scale(1.46);
+  }
+  50% {
+    transform: scale(0.96);
+  }
+  66% {
+    transform: scale(1.05);
+  }
+  82% {
+    transform: scale(0.99);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 涟漪：三圈错拍，从图标中心扩到 49px（26 × 1.92），恰好填满 50px 顶栏。
+   连续感靠三点，缺一不可：
+   ① 曲线不用 expo-out —— 原来 860ms 里前 200ms 就跑完 90% 行程且透明度见底，
+      后 660ms 是「静止且已消失」的空转，三个 150ms 的间隔于是变成闪三下。
+      换 quad-out 后中段仍在推进，圈与圈才真正咬合。
+   ② 每圈起点尺寸错开（0.86 / 0.74 / 0.62），同一时刻能看到三个不同半径的环，
+      像从中心一层层涌出，而不是三次独立脉冲。
+   ③ 透明度分两段掉，前 40% 只到 0.5，避免刚起步就淡没。 */
+@keyframes zc-count-ring {
+  0% {
+    transform: scale(var(--zc-ring-from, 0.86));
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: scale(1.92);
+    opacity: 0;
+  }
+}
+
+/* 铃铛摇动：绕顶部悬挂点左右摆，幅度逐段衰减（-20° → +17° → … → 0），
+   前段同时带 2px 下沉，像被敲了一下；关键帧间隔逐渐拉长，观感上「越摆越慢」 */
+@keyframes zc-bell-swing {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  10% {
+    transform: rotate(-20deg) translateY(2px);
+  }
+  23% {
+    transform: rotate(17deg) translateY(2px);
+  }
+  37% {
+    transform: rotate(-13.5deg) translateY(1.5px);
+  }
+  52% {
+    transform: rotate(10.5deg) translateY(1px);
+  }
+  67% {
+    transform: rotate(-7.5deg) translateY(0.5px);
+  }
+  80% {
+    transform: rotate(5deg) translateY(0);
+  }
+  90% {
+    transform: rotate(-2.5deg);
+  }
+  96% {
+    transform: rotate(1.2deg);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes zc-count-flash {
+  0% {
+    filter: brightness(1);
+  }
+  20% {
+    filter: brightness(1.45);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* 整组：胀到 1.46 停 130ms 再落定 */
+.zc-badge-burst {
+  animation: zc-bell-bump 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 50% 30%;
+}
+
+/* 角标：峰值时明显提亮，强化「数字变了」 */
+.zc-badge-burst .ant-badge-count {
+  animation: zc-count-flash 560ms ease-out both;
+}
+
+/* 铃铛：绕悬挂点（顶部偏上）左右摇，760ms；旋转不影响旁边角标的位置 */
+.zc-badge-swing {
+  animation: zc-bell-swing 760ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  transform-origin: 50% 12%;
+  will-change: transform;
+}
+
+.zc-badge-ring,
+.zc-badge-ring-mid,
+.zc-badge-ring-late {
+  opacity: 0;
+  animation: zc-count-ring 760ms cubic-bezier(0.22, 0.68, 0.32, 1) forwards;
+}
+
+.zc-badge-ring {
+  --zc-ring-from: 0.86;
+}
+
+.zc-badge-ring-mid {
+  --zc-ring-from: 0.74;
+  animation-delay: 120ms;
+}
+
+.zc-badge-ring-late {
+  --zc-ring-from: 0.62;
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zc-badge-burst,
+  .zc-badge-burst .ant-badge-count,
+  .zc-badge-swing,
+  .zc-badge-ring,
+  .zc-badge-ring-mid,
+  .zc-badge-ring-late {
+    animation: none;
+  }
+}
+
+/* ===== 全局提醒：色温侵入（C）/ 声呐弧（D）/ 数字滚轮（E）=====
+   三者与顶栏的局部爆发共用同一次触发（未读数增加），各自独立收尾：
+   D 1200ms、E 380ms、C 2600ms，互不阻塞。 */
+
+/* C-1 整屏色温：叠一层极淡暖色，26%（≈680ms）到峰值并停留，2.6s 收尽。
+   基础 opacity 必须写 0：reduced-motion 关掉动画后若没有兜底值，会整屏泛红。 */
+@keyframes zc-veil {
+  0% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.032;
+  }
+  58% {
+    opacity: 0.032;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.zc-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 103;
+  background: #d92d20;
+  opacity: 0;
+  pointer-events: none;
+  animation: zc-veil 2600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* C-2 顶栏下沿 1px：必须单独成层。放进 .zc-veil 会被父级 0.032 的 opacity
+   二次压暗到几乎不可见；top 由 JS 按 .ant-layout-header 实测高度写入。 */
+@keyframes zc-hdr-line {
+  0% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.9;
+  }
+  58% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.zc-hdr-line {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 104;
+  background: #f09595;
+  opacity: 0;
+  pointer-events: none;
+  animation: zc-hdr-line 2600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* D 动效层（两种模式共用，pointer-events: none；center 1.8s / inline ~2.6s 自消）：
+   ① center（登录首屏）：铃铛本体在视口中心弹出放大 → 摇动 + 四道细环涟漪 →
+      尾段带角标飘回右上角、scale 收回 1 像素级重合，抵达 visibility 瞬时让位。
+   ② inline（运行期新增）：铃铛留在右上角、角标数字 prev→next 翻页；中心一滴水落下，
+      八道同心水波近匀速绵延荡漾（越远越细越淡、双环起伏），柔光顺波归于右上铃铛。
+   ⚠ 环用 width/height 扩散而非 scale —— scale 会把边框一起放大越扩越粗。
+   ⚠ 两套动效严格分流：center 长演出用户已定稿不再改；inline 要的是「水波」本身，
+     不做星芒/粒子/白热爆发（那是烟花语言，不是水）。 */
+@keyframes zc-center-ring {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+  7% {
+    opacity: 0.95;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 0.26;
+  }
+  100% {
+    width: 340px;
+    height: 340px;
+    opacity: 0;
+  }
+}
+
+@keyframes zc-center-glow {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes zc-center-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* 铃铛整体：0→14% 从中心弹出放大到约 2.6 倍（24px→62px），14→48% 停留（内层摇动 + 涟漪扩散），
+   48→78% 带角标一起飘回右上角铃铛圆心、缩回原尺寸（scale 1，与真实铃铛像素级重合），
+   79% 抵达即 visibility 瞬时让位给真实铃铛，不做淡出/二次动画。
+   ⚠ 与接手时刻 BELL_NUM_ARRIVE_MS（1404ms = 78%×1800）严格对齐。 */
+@keyframes zc-center-bell {
+  0% {
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  14% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  38% {
+    transform: translate(-50%, -50%) scale(2.45);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  48% {
+    transform: translate(-50%, -50%) scale(2.45);
+    opacity: 1;
+    /* 停留结束转入飘回：ease-in-out 让整段位移全程可见 */
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  /* 78% 抵达右上角铃铛圆心，scale 回到 1 = 真实铃铛尺寸，角标正好重合 */
+  78% {
+    transform: translate(
+        calc(-50% + var(--bell-dx, 0px)),
+        calc(-50% + var(--bell-dy, 0px))
+      )
+      scale(1);
+    opacity: 1;
+    visibility: visible;
+  }
+  /* 抵达即瞬时让位：visibility 离散切换，真实铃铛同刻恢复，全程无淡出 */
+  79%,
+  100% {
+    transform: translate(
+        calc(-50% + var(--bell-dx, 0px)),
+        calc(-50% + var(--bell-dy, 0px))
+      )
+      scale(1);
+    opacity: 1;
+    visibility: hidden;
+  }
+}
+
+.zc-center-fx {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 105;
+  pointer-events: none;
+}
+
+.zc-center-fx-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(217, 45, 32, 0.3) 0%,
+    rgba(217, 45, 32, 0.11) 42%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: zc-center-glow 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.zc-center-fx-core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(217, 45, 32, 0.95) 0%,
+    rgba(217, 45, 32, 0.42) 46%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: zc-center-pulse 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.zc-center-fx-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border: 1.5px solid rgba(217, 45, 32, 0.72);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(217, 45, 32, 0.14);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: zc-center-ring 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.zc-center-fx-ring-mid {
+  animation-delay: 150ms;
+  border-color: rgba(217, 45, 32, 0.48);
+}
+
+.zc-center-fx-ring-late {
+  animation-delay: 300ms;
+  border-color: rgba(217, 45, 32, 0.3);
+}
+
+.zc-center-fx-ring-last {
+  animation-delay: 450ms;
+  border-color: rgba(217, 45, 32, 0.16);
+}
+
+/* inline（新增消息）：定向喇叭声波 —— 中心声源朝右上铃铛发射同心声波弧 + 光点收于铃铛。
+   ⚠ center 1.8s 定稿完全不动；inline 是运行期反馈。
+   ① 声波而非水波：每道波是一段同心圆弧（SVG path），一组严格同心的圆弧：圆心同在声源、半径逐道递增、张角相同（±30°）——
+      像喇叭对着铃铛吹，波前朝一个方向推出；⛔ 不是 360° 均分（无方向感）、不是闭合环（水波）、不是正弦扰动。
+   ② ⛔ 方向直接烘进路径几何：makeSoundWaves 用铃铛相对视口的 (dx,dy) 求 atan2 中心角，
+      扇形点用 cos(centerRad±half)/sin 生成，铃铛在哪声波就朝哪；⛔ 不用 CSS rotate
+      （SVG 带 filter/viewBox 时 transform-origin 偏，会把波前转到右下反方向）。
+      六道弧半径不同但张角相同，始终平行同心；整组再沿铃铛偏移平移，朝右上角推进。
+   ③ 整组沿铃铛方向平移 + 各组错峰 26ms、单组 1050ms 推进（⛔ 不是原地 scale 膨胀）（⛔ 不用 quint-out 的快起慢收）。
+   ④ non-scaling-stroke 保证描边恒定纤细；stroke 2.6→1.1px、透明度 .72→.22 逐道递减，轻 blur 柔化边缘。
+   ⑤ 尾段一道光点从同心弧圆心出发飞向右上铃铛、抵达处荡开一圈细环——声波最终「收」于铃铛。
+   ⚠ 全部在 .zc-center-fx 内，pointer-events:none，reduced-motion 随父层隐藏。 */
+@keyframes zc-sound-source {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* 同心弧扩散：整组由 .zc-sound-waves 沿铃铛方向平移；每道弧只做轻微 scale 呼吸，始终保持同心 */
+@keyframes zc-sound-arc {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.6;
+  }
+  62% {
+    opacity: 0.38;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* 整组同心弧从左下声源朝右上角铃铛推进：--bell-dx/dy 是铃铛相对视口中心的偏移 */
+@keyframes zc-sound-sweep {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(
+      calc(var(--bell-dx, 0px) * 0.32),
+      calc(var(--bell-dy, 0px) * 0.32)
+    );
+  }
+}
+
+/* 光点收于铃铛 + 抵达细环的关键帧（光点起点=同心弧圆心，随 waves 容器 sweep，故只需飞剩余 0.68 段） */
+@keyframes zc-sound-spark {
+  /* 起点 = 同心弧圆心(SVG viewBox 原点 0,0)。全程只 translate、⛔ 不做 scale：
+     transform-box:view-box + filter 下缩放的原点会漂，起步会出现往左缩一下的多余动作。
+     出现/消失只靠 opacity，位移始终单调指向右上铃铛。 */
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(0, 0);
+    opacity: 0.92;
+  }
+  26% {
+    transform: translate(0, 0);
+    opacity: 0.9;
+  }
+  86% {
+    transform: translate(
+      calc(var(--bell-dx, 0px) * 0.68),
+      calc(var(--bell-dy, 0px) * 0.68)
+    );
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(
+      calc(var(--bell-dx, 0px) * 0.68),
+      calc(var(--bell-dy, 0px) * 0.68)
+    );
+    opacity: 0;
+  }
+}
+
+@keyframes zc-sound-arrive {
+  0% {
+    width: 6px;
+    height: 6px;
+    opacity: 0.9;
+  }
+  100% {
+    width: 44px;
+    height: 44px;
+    opacity: 0;
+  }
+}
+
+/* 声源脉冲：一声"发声"的那一下，小、亮、快收 */
+.zc-sound-source {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    #ffe0d6 28%,
+    rgba(217, 45, 32, 0.75) 58%,
+    transparent 76%
+  );
+  box-shadow: 0 0 12px 4px rgba(217, 45, 32, 0.35);
+  animation: zc-sound-source 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.zc-sound-waves {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  /* 整组同心弧朝右上铃铛平移推进；弧自身的 scale/错峰在子 path 上，两者不冲突 */
+  animation: zc-sound-sweep 1050ms cubic-bezier(0.32, 0, 0.5, 1) both;
+}
+
+.zc-sound-svg {
+  position: absolute;
+  left: -190px;
+  top: -190px;
+  width: 380px;
+  height: 380px;
+  overflow: visible;
+  /* ⛔ 不做 CSS rotate：SVG 带 filter/viewBox 时 transform-origin 参考系会偏，
+     上一版把波前转到了右下（反方向）。方向已由 JS 在路径几何里用 atan2 烘进。 */
+  /* 极轻模糊柔化矢量描边的锐利感 */
+  filter: blur(0.4px);
+}
+
+.zc-sound-arc {
+  fill: none;
+  stroke: rgba(217, 45, 32, 0.72);
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: zc-sound-arc 1050ms cubic-bezier(0.4, 0.15, 0.55, 0.95) both;
+}
+
+.zc-sound-arc:nth-child(1) {
+  animation-delay: 0ms;
+  stroke-width: 2.6px;
+  stroke: rgba(217, 45, 32, 0.72);
+}
+
+.zc-sound-arc:nth-child(2) {
+  animation-delay: 26ms;
+  stroke-width: 2.3px;
+  stroke: rgba(217, 45, 32, 0.62);
+}
+
+.zc-sound-arc:nth-child(3) {
+  animation-delay: 52ms;
+  stroke-width: 2.0px;
+  stroke: rgba(217, 45, 32, 0.52);
+}
+
+.zc-sound-arc:nth-child(4) {
+  animation-delay: 78ms;
+  stroke-width: 1.7px;
+  stroke: rgba(217, 45, 32, 0.42);
+}
+
+.zc-sound-arc:nth-child(5) {
+  animation-delay: 104ms;
+  stroke-width: 1.4px;
+  stroke: rgba(217, 45, 32, 0.32);
+}
+
+.zc-sound-arc:nth-child(6) {
+  animation-delay: 130ms;
+  stroke-width: 1.1px;
+  stroke: rgba(217, 45, 32, 0.22);
+}
+
+/* 柔光收于铃铛：光点随 waves 容器平移(起点=弧心)，再飞剩余 0.68 段；抵达时荡开一圈细环 */
+/* 唯一光点画在 SVG 内、cx=cy=0=同心弧圆心，与弧共用 viewBox 坐标系绝对同心。
+   ⛔ 不用 DOM span + translate(-50%)：两套坐标系叠加 filter/transform-box 会漂移，光点与弧心分离。 */
+.zc-sound-spark {
+  fill: #fff;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 6px rgba(217, 45, 32, 0.9))
+    drop-shadow(0 0 2px rgba(217, 45, 32, 0.6));
+  animation: zc-sound-spark 1280ms cubic-bezier(0.65, 0, 0.35, 1) 60ms both;
+}
+
+.zc-sound-arrive {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid rgba(217, 45, 32, 0.8);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(217, 45, 32, 0.45);
+  opacity: 0;
+  transform: translate(
+    calc(-50% + var(--bell-dx, 0px)),
+    calc(-50% + var(--bell-dy, 0px))
+  );
+  animation: zc-sound-arrive 300ms cubic-bezier(0.16, 1, 0.3, 1) 1280ms forwards;
+}
+
+/* inline 下中心柔光换成淡红晕，与声波同步收尾 */
+.zc-inline-glow {
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(
+    circle,
+    rgba(217, 45, 32, 0.22) 0%,
+    rgba(217, 45, 32, 0.1) 38%,
+    transparent 70%
+  );
+  animation-duration: 1280ms;
+}
+
+/* 中心铃铛：外层只负责弹出放大与飘回位移，不旋转；摇动交给内层避免 transform 冲突 */
+.zc-center-bell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  animation: zc-center-bell 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 摇动：绕顶部悬挂点摆动，800ms，入场放大后起摆、飘回前收住。
+   复用顶栏 zc-bell-swing 的衰减关键帧，与位移分层避免 transform 互相覆盖 */
+.zc-center-bell-swing {
+  display: inline-flex;
+  transform-origin: 50% 12%;
+  will-change: transform;
+  animation: zc-bell-swing 800ms cubic-bezier(0.45, 0, 0.55, 1) 160ms both;
+}
+
+/* E 数字滚轮：每列 16px 与 antd Badge size="small" 的 height 严格配套。
+   若将来改 Badge size，必须同步改这里的 16px 与 zc-roll-up 的位移量。 */
+@keyframes zc-roll-up {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-16px);
+  }
+}
+
+/* 数字减少：向下翻页一下。DOM 顺序为新值在上、旧值在下（-roll-reverse 类），
+   从 -16px（露旧值）滚到 0（露新值），视觉上是旧数字向下退出、新数字从上方翻入 */
+@keyframes zc-roll-down {
+  0% {
+    transform: translateY(-16px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.zc-roll {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  line-height: 16px;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.zc-roll-col {
+  display: inline-block;
+  height: 16px;
+  overflow: hidden;
+}
+
+/* 滚轮覆盖层（.zc-roll-pill）复用 antd 的 ant-badge-count / -count-sm /
+   ant-badge-color-red / ant-badge-multiple-words 类，红底、圆角、绝对定位与
+   原生角标像素一致（定位规则要求 .ant-badge 祖先，覆盖层放在 Badge children
+   里正好满足）。滚动窗口内隐藏原生角标，避免两层数字叠影。 */
+.zc-rolling > .ant-badge-count:not(.zc-roll-pill) {
+  visibility: hidden;
+}
+
+/* 飞入期间右上角真实铃铛整体瞬时隐藏：铃铛本体正在屏幕中心演出，
+   visibility 无过渡、不改变布局，抵达（BELL_NUM_ARRIVE_MS）后同刻恢复 */
+.zc-bell-away {
+  visibility: hidden;
+}
+
+.zc-roll-track {
+  display: flex;
+  flex-direction: column;
+  animation: zc-roll-up 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.zc-roll-reverse {
+  animation-name: zc-roll-down;
+}
+
+.zc-roll-track i {
+  display: block;
+  height: 16px;
+  line-height: 16px;
+  font-style: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zc-veil,
+  .zc-hdr-line {
+    animation: none;
+    opacity: 0;
+  }
+
+  /* 中心铃铛 + 涟漪（center / inline 两种模式的子元素）：在父层整体隐藏；
+     同时让右上角真实铃铛始终在场，避免中心层隐藏后铃铛凭空消失 */
+  .zc-center-fx {
+    display: none;
+  }
+
+  .zc-bell-away {
+    visibility: visible;
+  }
+
+  /* 不做动画也要落到位，否则滚轮会一直停在旧数字上 */
+  .zc-roll-track {
+    animation: none;
+    transform: translateY(-16px);
+  }
+
+  /* 减少翻页的新值在上面（DOM 已交换），终态应是 0 才显示新值 */
+  .zc-roll-reverse {
+    transform: translateY(0);
+  }
+}

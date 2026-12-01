@@ -1,0 +1,226 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  Table,
+  Space,
+  Button,
+  Input,
+  Modal,
+  Form,
+  message,
+  TreeSelect,
+  Tooltip,
+  Popconfirm,
+} from "antd";
+import { Operation } from "@/types";
+import { Edit, Trash } from "reicon-react";
+import { addDept, updateDept, deleteDept, getDeptList } from "@/restApi/dept";
+import { arrayToTree, formatDept } from "@/utils";
+
+const Dept = () => {
+  const [form] = Form.useForm();
+  const [data, setData] = useState();
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [operation, setOperation] = useState<Operation>(Operation.Add);
+
+  const [editId, setEditId] = useState("");
+  const [parentId, setParentId] = useState("");
+
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const res = await getDeptList(1, 1000);
+      setData(arrayToTree(res?.entity.data, "0"));
+    })();
+  }, []);
+
+  const allDepts = useMemo(() => data && formatDept(data), [data]);
+
+  const handleAdd = async () => {
+    setOperation(Operation.Add);
+    setModalOpen(true);
+  };
+
+  const handleEditOne = (record) => {
+    setOperation(Operation.Edit);
+    setEditId(record.id);
+    form.setFieldsValue(record);
+    setModalOpen(true);
+  };
+
+  const handleOk = async () => {
+    form.validateFields().then(async () => {
+      const values = form.getFieldsValue();
+      setLoading(true);
+      const { code } =
+        operation === Operation.Add
+          ? await addDept(values)
+          : await updateDept(editId, values);
+      if (code === 200) {
+        setModalOpen(false);
+        const data = await getDeptList(1, 1000);
+        setLoading(false);
+        setData(arrayToTree(data?.entity.data, "0"));
+        message.success({
+          content: operation === Operation.Add ? "添加成功" : "编辑成功",
+        });
+      }
+    });
+  };
+
+  const handleDeleteOne = async (id: string) => {
+    await deleteDept(id);
+    const data = await getDeptList(1, 1000);
+    setLoading(false);
+    setData(arrayToTree(data?.entity.data, "0"));
+  };
+
+  const columns = [
+    {
+      title: "部门名称",
+      dataIndex: "name",
+      align: "center",
+      key: "name",
+    },
+    {
+      title: "部门排序",
+      dataIndex: "orderSort",
+      align: "center",
+      key: "orderSort",
+    },
+    {
+      title: "创建时间",
+      dataIndex: "createTime",
+      align: "center",
+      key: "createTime",
+    },
+    {
+      title: "备注",
+      dataIndex: "remark",
+      align: "center",
+      key: "remark",
+    },
+    {
+      title: "操作",
+      align: "center",
+      width: 120,
+      fixed: "right",
+      key: "action",
+      render: (_, record) => {
+        return (
+          <Space size="middle" className="flex flex-row justify-center">
+            <Tooltip title="编辑">
+              <Button
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "3px 5px",
+                }}
+                onClick={() => handleEditOne(record)}
+              >
+                <Edit size={16} />
+              </Button>
+            </Tooltip>
+
+            <Tooltip title="删除">
+              <Popconfirm
+                title="是否删除？"
+                placement="bottom"
+                getPopupContainer={() => document.body}
+                okButtonProps={{ style: { backgroundColor: "#198348" } }}
+                onConfirm={() => handleDeleteOne(record.id)}
+              >
+                <Button
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "3px 5px",
+                  }}
+                >
+                  <Trash size={16} color="#ff4d4f" />
+                </Button>
+              </Popconfirm>
+            </Tooltip>
+          </Space>
+        );
+      },
+    },
+  ];
+
+  const onSelect = (value) => {
+    setParentId(value);
+  };
+
+  return (
+    <div className="p-2">
+      <div className="flex flex-row gap-y-3 justify-between">
+        <Space>
+          <Button
+            onClick={handleAdd}
+            type="primary"
+            style={{ marginBottom: 16, background: "#198348", width: "100px" }}
+          >
+            添加
+          </Button>
+        </Space>
+      </div>
+      <Table bordered pagination={false} dataSource={data} columns={columns} />
+
+      <Modal
+        centered
+        destroyOnClose
+        title={operation === Operation.Add ? "添加部门" : "编辑部门"}
+        open={modalOpen}
+        onOk={handleOk}
+        okButtonProps={{ style: { background: "#198348" } }}
+        // confirmLoading={confirmLoading}
+        onCancel={() => setModalOpen(false)}
+        afterClose={() => form.resetFields()}
+        style={{ minWidth: "650px" }}
+        maskClosable={false}
+      >
+        <Form
+          labelCol={{ span: 4 }}
+          wrapperCol={{ span: 20 }}
+          layout={"horizontal"}
+          form={form}
+          style={{ minWidth: 600, color: "#000" }}
+        >
+          <Form.Item
+            label="部门名称"
+            name="name"
+            validateTrigger="onBlur"
+            rules={[{ required: true, message: "名称不能为空" }]}
+          >
+            <Input placeholder="部门名称" />
+          </Form.Item>
+
+          <Form.Item
+            required
+            label="上级部门"
+            name="parentId"
+            validateTrigger="onBlur"
+            rules={[{ required: true, message: "上级部门不能为空" }]}
+          >
+            <TreeSelect
+              style={{ width: "60%" }}
+              // value={allDepts?.find((c) => c.id === parentId)}
+              dropdownStyle={{ maxHeight: 400, overflow: "auto" }}
+              treeData={allDepts}
+              placeholder="请选择上级部门"
+              treeDefaultExpandAll
+              onSelect={onSelect}
+            />
+          </Form.Item>
+
+          <Form.Item label="备注" name="remark">
+            <Input.TextArea placeholder="备注" maxLength={100} />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
+  );
+};
+
+export default Dept;
